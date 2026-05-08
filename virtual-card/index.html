@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Cartão de Visita Virtual">
+  <title>Cartão Virtual</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-primary: #0f0f23;
+      --bg-secondary: #1a1a2e;
+      --bg-card: linear-gradient(135deg, #16213e 0%, #1a1a2e 50%, #0f3460 100%);
+      --text-primary: #ffffff;
+      --text-secondary: #a0a0b8;
+      --accent: #e94560;
+      --accent-hover: #ff6b81;
+      --glass-bg: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at 30% 20%, rgba(233, 69, 96, 0.15) 0%, transparent 50%),
+                  radial-gradient(circle at 70% 80%, rgba(15, 52, 96, 0.3) 0%, transparent 50%);
+      animation: bgFloat 20s ease-in-out infinite;
+      z-index: -1;
+    }
+
+    @keyframes bgFloat {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      50% { transform: translate(-20px, -20px) rotate(5deg); }
+    }
+
+    #root {
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .card-container {
+      perspective: 1000px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: 24px;
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+      animation: cardAppear 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes cardAppear {
+      from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 120px;
+      background: linear-gradient(135deg, var(--accent) 0%, #0f3460 100%);
+      opacity: 0.8;
+    }
+
+    .card-header {
+      position: relative;
+      padding: 30px 30px 20px;
+      text-align: center;
+      z-index: 1;
+    }
+
+    .avatar-wrapper {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 16px;
+    }
+
+    .avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      border: 4px solid var(--bg-card);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      object-fit: cover;
+      background: linear-gradient(135deg, var(--accent), #0f3460);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      color: white;
+      font-weight: 600;
+    }
+
+    .status-badge {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      width: 18px;
+      height: 18px;
+      background: #22c55e;
+      border-radius: 50%;
+      border: 3px solid var(--bg-card);
+    }
+
+    .name {
+      color: var(--text-primary);
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .title {
+      color: var(--accent);
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .location {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .card-body {
+      padding: 20px 30px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-title {
+      color: var(--text-secondary);
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 14px;
+    }
+
+    .contact-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      transition: var(--transition);
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .contact-item:hover {
+      background: rgba(233, 69, 96, 0.1);
+      border-color: rgba(233, 69, 96, 0.3);
+      transform: translateX(6px);
+    }
+
+    .contact-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .contact-icon.phone { background: rgba(34, 197, 94, 0.15); }
+    .contact-icon.email { background: rgba(59, 130, 246, 0.15); }
+    .contact-icon.website { background: rgba(168, 85, 247, 0.15); }
+    .contact-icon.location { background: rgba(251, 191, 36, 0.15); }
+
+    .contact-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .contact-label {
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      margin-bottom: 2px;
+    }
+
+    .contact-value {
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .contact-arrow {
+      color: var(--text-secondary);
+      opacity: 0.5;
+      transition: var(--transition);
+    }
+
+    .contact-item:hover .contact-arrow {
+      opacity: 1;
+      transform: translateX(4px);
+    }
+
+    .social-section {
+      padding: 0 30px 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .social-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      justify-items: center;
+    }
+
+    .social-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 8px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+
+    .social-btn:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .social-btn.whatsapp:hover { background: rgba(37, 211, 102, 0.15); border-color: rgba(37, 211, 102, 0.4); }
+    .social-btn.instagram:hover { background: rgba(228, 64, 95, 0.15); border-color: rgba(228, 64, 95, 0.4); }
+    .social-btn.github:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.3); }
+
+    .social-icon {
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .social-label {
+      color: var(--text-secondary);
+      font-size: 0.7rem;
+      font-weight: 500;
+    }
+
+    .card-footer {
+      padding: 20px 30px;
+      border-top: 1px solid var(--glass-border);
+      position: relative;
+      z-index: 1;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(233, 69, 96, 0.4);
+    }
+
+    .btn-secondary {
+      background: var(--glass-bg);
+      color: var(--text-primary);
+      border: 1px solid var(--glass-border);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #22c55e;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(34, 197, 94, 0.4);
+      opacity: 0;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 1000;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 16px;
+        align-items: flex-start;
+        padding-top: 40px;
+      }
+
+      #root {
+        max-width: 100%;
+      }
+
+      .card-header {
+        padding: 24px 20px 16px;
+      }
+
+      .card-body {
+        padding: 16px 20px;
+      }
+
+      .social-section {
+        padding: 0 20px 16px;
+      }
+
+      .card-footer {
+        padding: 16px 20px;
+      }
+
+      .name {
+        font-size: 1.3rem;
+      }
+
+      .avatar {
+        width: 88px;
+        height: 88px;
+        font-size: 36px;
+      }
+
+      .contact-item {
+        padding: 10px 14px;
+      }
+
+      .social-grid {
+        gap: 10px;
+      }
+
+      .social-btn {
+        padding: 12px 6px;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+        gap: 10px;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .card {
+        border-radius: 28px;
+      }
+
+      .contact-item:hover {
+        transform: translateX(8px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="root">
+
+  </div>
+
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel">
+    const { useState, useCallback } = React;
+
+    const CARD_DATA = {
+      name: "Gustavo Oliveira",
+      title: "Desenvolvedor Front-end Junior",
+      location: "Amparo, São Paulo, Brasil",
+      initials: "GO",
+      phone: "+55 (19) 99512-5856",
+      phoneLink: "tel:+5519995125856",
+      email: "gusta.oliver08@gmail.com",
+      emailLink: "mailto:gusta.oliver08@gmail.com",
+      website: "www.seusite.com",
+      websiteLink: "https://www.seusite.com",
+      whatsapp: "https://wa.me/5519995125856",
+      instagram: "https://www.instagram.com/gusta.0liveira/",
+      github: "https://github.com/gusta0liveiradev"
+    };
+
+    function Toast({ message, show }) {
+      return React.createElement('div', {
+        className: `toast ${show ? 'show' : ''}`
+      }, message);
+    }
+
+    function VirtualCard() {
+      const [toast, setToast] = useState({ show: false, message: '' });
+
+      const showToast = useCallback((message) => {
+        setToast({ show: true, message });
+        setTimeout(() => setToast({ show: false, message: '' }), 2500);
+      }, []);
+
+      const copyToClipboard = useCallback(async (text, label) => {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(`${label} copiado!`);
+        } catch {
+          showToast('Não foi possível copiar');
+        }
+      }, [showToast]);
+
+      const downloadContact = useCallback(() => {
+        const vcard = `BEGIN:VCARD
+VERSION:3.0
+FN:${CARD_DATA.name}
+TITLE:${CARD_DATA.title}
+TEL:${CARD_DATA.phone}
+EMAIL:${CARD_DATA.email}
+URL:${CARD_DATA.websiteLink}
+ADR:;;${CARD_DATA.location};;;
+END:VCARD`;
+        const blob = new Blob([vcard], { type: 'text/vcard' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${CARD_DATA.name.replace(/\s/g, '_')}.vcf`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Contato baixado!');
+      }, [showToast]);
+
+      return React.createElement('div', { className: 'card-container' },
+        React.createElement('div', { className: 'card' },
+          React.createElement('div', { className: 'card-header' },
+            React.createElement('div', { className: 'avatar-wrapper' },
+              React.createElement('div', { className: 'avatar' }, CARD_DATA.initials),
+              React.createElement('div', { className: 'status-badge' })
+            ),
+            React.createElement('h1', { className: 'name' }, CARD_DATA.name),
+            React.createElement('p', { className: 'title' }, CARD_DATA.title),
+            React.createElement('p', { className: 'location' },
+              React.createElement('span', null, '\uD83D\uDCD3'),
+              CARD_DATA.location
+            )
+          ),
+          React.createElement('div', { className: 'card-body' },
+            React.createElement('p', { className: 'section-title' }, 'Contato'),
+            React.createElement('ul', { className: 'contact-list' },
+              React.createElement('li', null,
+                React.createElement('a', {
+                  className: 'contact-item',
+                  href: CARD_DATA.phoneLink,
+                  onClick: (e) => { e.preventDefault(); copyToClipboard(CARD_DATA.phone, 'Telefone'); }
+                },
+                  React.createElement('div', { className: 'contact-icon phone' }, '\uD83D\uDCDE'),
+                  React.createElement('div', { className: 'contact-info' },
+                    React.createElement('p', { className: 'contact-label' }, 'Telefone'),
+                    React.createElement('p', { className: 'contact-value' }, CARD_DATA.phone)
+                  ),
+                  React.createElement('span', { className: 'contact-arrow' }, '\u2192')
+                )
+              ),
+              React.createElement('li', null,
+                React.createElement('a', {
+                  className: 'contact-item',
+                  href: CARD_DATA.emailLink,
+                  onClick: (e) => { e.preventDefault(); copyToClipboard(CARD_DATA.email, 'E-mail'); }
+                },
+                  React.createElement('div', { className: 'contact-icon email' }, '\u2709\uFE0F'),
+                  React.createElement('div', { className: 'contact-info' },
+                    React.createElement('p', { className: 'contact-label' }, 'E-mail'),
+                    React.createElement('p', { className: 'contact-value' }, CARD_DATA.email)
+                  ),
+                  React.createElement('span', { className: 'contact-arrow' }, '\u2192')
+                )
+              ),
+              React.createElement('li', null,
+                React.createElement('a', {
+                  className: 'contact-item',
+                  href: CARD_DATA.websiteLink,
+                  target: '_blank',
+                  rel: 'noopener noreferrer'
+                },
+                  React.createElement('div', { className: 'contact-icon website' }, '\uD83C\uDF10'),
+                  React.createElement('div', { className: 'contact-info' },
+                    React.createElement('p', { className: 'contact-label' }, 'Website'),
+                    React.createElement('p', { className: 'contact-value' }, CARD_DATA.website)
+                  ),
+                  React.createElement('span', { className: 'contact-arrow' }, '\u2192')
+                )
+              )
+            )
+          ),
+          React.createElement('div', { className: 'social-section' },
+            React.createElement('p', { className: 'section-title' }, 'Redes Sociais'),
+            React.createElement('div', { className: 'social-grid' },
+              React.createElement('a', {
+                className: 'social-btn whatsapp',
+                href: CARD_DATA.whatsapp,
+                target: '_blank',
+                rel: 'noopener noreferrer'
+              },
+                React.createElement('span', { className: 'social-icon' }, '\uD83D\uDCAC'),
+                React.createElement('span', { className: 'social-label' }, 'WhatsApp')
+              ),
+              React.createElement('a', {
+                className: 'social-btn instagram',
+                href: CARD_DATA.instagram,
+                target: '_blank',
+                rel: 'noopener noreferrer'
+              },
+                React.createElement('span', { className: 'social-icon' }, '\uD83D\uDCF8'),
+                React.createElement('span', { className: 'social-label' }, 'Instagram')
+              ),
+              React.createElement('a', {
+                className: 'social-btn github',
+                href: CARD_DATA.github,
+                target: '_blank',
+                rel: 'noopener noreferrer'
+              },
+                React.createElement('span', { className: 'social-icon' }, '\uD83D\uDCBB'),
+                React.createElement('span', { className: 'social-label' }, 'GitHub')
+              )
+            )
+          ),
+          React.createElement('div', { className: 'card-footer' },
+            React.createElement('div', { className: 'action-buttons' },
+              React.createElement('button', {
+                className: 'btn btn-primary',
+                onClick: downloadContact
+              },
+                React.createElement('span', null, '\u2B07\uFE0F'),
+                'Salvar Contato'
+              )
+            )
+          )
+        ),
+        React.createElement(Toast, { message: toast.message, show: toast.show })
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      React.createElement(VirtualCard)
+    );
+  </script>
+</body>
+</html>
